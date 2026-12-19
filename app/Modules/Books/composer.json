@@ -1,0 +1,8 @@
+{
+    "name":  "sipustaka/module-books",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\Books\\":  "app/"
+                               }
+                 }
+}

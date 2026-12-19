@@ -1,0 +1,8 @@
+{
+    "name":  "sipustaka/module-loans",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\Loans\\":  "app/"
+                               }
+                 }
+}

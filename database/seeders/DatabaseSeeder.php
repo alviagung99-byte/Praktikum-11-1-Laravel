@@ -1,0 +1,4 @@
+<?php
+namespace Database\Seeders;
+use App\Models\User; use Illuminate\Database\Seeder; use Modules\Books\Models\Book;
+class DatabaseSeeder extends Seeder { public function run():void { User::updateOrCreate(['email'=>'admin@sipustaka.test'],['name'=>'Admin SiPustaka','password'=>'password','role'=>'admin']); User::updateOrCreate(['email'=>'user@sipustaka.test'],['name'=>'Anggota SiPustaka','password'=>'password','role'=>'user']); foreach([['Laskar Pelangi','Andrea Hirata','Bentang Pustaka',2005,8],['Bumi Manusia','Pramoedya Ananta Toer','Hasta Mitra',1980,5],['Negeri 5 Menara','Ahmad Fuadi','Gramedia',2009,7],['Filosofi Teras','Henry Manampiring','Kompas',2018,4],['Atomic Habits','James Clear','Gramedia',2019,6]] as [$j,$p,$pub,$year,$stock]) Book::firstOrCreate(['judul'=>$j],['penulis'=>$p,'penerbit'=>$pub,'tahun_terbit'=>$year,'stok'=>$stock]); } }

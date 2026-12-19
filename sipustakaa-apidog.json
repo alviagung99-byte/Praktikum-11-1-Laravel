@@ -1,0 +1,467 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SiPustaka API",
+    "version": "1.0.0",
+    "description": "API pengujian sistem perpustakaan SiPustaka"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Local Development"
+    }
+  ],
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth Token"],
+        "summary": "Register + Dapat Token",
+        "description": "Register user baru. Response berisi token yang dipakai untuk request selanjutnya.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "password_confirmation"],
+                "properties": {
+                  "name": { "type": "string", "example": "User Baru" },
+                  "email": { "type": "string", "example": "user@test.com" },
+                  "password": { "type": "string", "example": "password123" },
+                  "password_confirmation": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil, token dikembalikan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Registrasi berhasil." },
+                    "token": { "type": "string", "example": "1|abc123xyz..." },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "name": { "type": "string" },
+                        "email": { "type": "string" },
+                        "role": { "type": "string", "example": "user" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": { "description": "Validasi gagal" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth Token"],
+        "summary": "Login + Dapat Token",
+        "description": "Login dengan email dan password. Simpan nilai 'token' dari response untuk dipakai di header Authorization.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@test.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil, token dikembalikan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Login berhasil." },
+                    "token": { "type": "string", "example": "2|def456uvw..." },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "name": { "type": "string" },
+                        "email": { "type": "string" },
+                        "role": { "type": "string", "example": "admin" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": { "description": "Email atau password salah" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth Token"],
+        "summary": "Logout (hapus token)",
+        "description": "Wajib kirim header: Authorization: Bearer {token}",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Logout berhasil, token dihapus" },
+          "401": { "description": "Token tidak valid" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth Token"],
+        "summary": "Data user yang sedang login",
+        "description": "Wajib kirim header: Authorization: Bearer {token}",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Data user" },
+          "401": { "description": "Token tidak valid" }
+        }
+      }
+    },
+    "/sanctum/csrf-cookie": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "1. Ambil CSRF Cookie",
+        "description": "Jalankan ini PERTAMA KALI sebelum login. Akan menyimpan cookie XSRF-TOKEN.",
+        "responses": {
+          "204": { "description": "Cookie berhasil di-set" }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "2. Register User Baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "password_confirmation"],
+                "properties": {
+                  "name": { "type": "string", "example": "Admin Test" },
+                  "email": { "type": "string", "example": "admin@test.com" },
+                  "password": { "type": "string", "example": "password123" },
+                  "password_confirmation": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": { "description": "Redirect setelah register berhasil" },
+          "422": { "description": "Validasi gagal" }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "3. Login",
+        "description": "Setelah login, cookie session tersimpan otomatis di Apidog.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@test.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": { "description": "Redirect setelah login berhasil" },
+          "422": { "description": "Kredensial salah" }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "4. Logout",
+        "responses": {
+          "302": { "description": "Redirect setelah logout" }
+        }
+      }
+    },
+    "/books": {
+      "get": {
+        "tags": ["Buku"],
+        "summary": "Lihat Daftar Buku (tanpa login)",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Cari berdasarkan judul atau penulis"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Daftar buku berhasil ditampilkan" }
+        }
+      },
+      "post": {
+        "tags": ["Buku"],
+        "summary": "Tambah Buku (admin, dengan cover)",
+        "description": "Wajib login sebagai admin. Cover opsional, max 2MB, format jpg/jpeg/png.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["judul", "penulis", "penerbit", "tahun_terbit", "stok"],
+                "properties": {
+                  "judul": { "type": "string", "example": "Pemrograman Laravel" },
+                  "penulis": { "type": "string", "example": "Taylor Otwell" },
+                  "penerbit": { "type": "string", "example": "Packt Publishing" },
+                  "tahun_terbit": { "type": "integer", "example": 2024 },
+                  "stok": { "type": "integer", "example": 10 },
+                  "cover": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "File gambar sampul (jpg/jpeg/png, max 2MB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": { "description": "Buku berhasil ditambahkan" },
+          "422": { "description": "Validasi gagal (cover terlalu besar / format salah)" },
+          "403": { "description": "Bukan admin" }
+        }
+      }
+    },
+    "/books/{id}": {
+      "post": {
+        "tags": ["Buku"],
+        "summary": "Update Buku (admin, ganti cover)",
+        "description": "Gunakan POST karena form-data tidak support PUT. Cover lama otomatis dihapus jika diganti.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["judul", "penulis", "penerbit", "tahun_terbit", "stok"],
+                "properties": {
+                  "judul": { "type": "string", "example": "Pemrograman Laravel Edisi 2" },
+                  "penulis": { "type": "string", "example": "Taylor Otwell" },
+                  "penerbit": { "type": "string", "example": "Packt Publishing" },
+                  "tahun_terbit": { "type": "integer", "example": 2025 },
+                  "stok": { "type": "integer", "example": 15 },
+                  "cover": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Cover baru (opsional)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": { "description": "Buku berhasil diperbarui" },
+          "422": { "description": "Validasi gagal" },
+          "403": { "description": "Bukan admin" },
+          "404": { "description": "Buku tidak ditemukan" }
+        }
+      },
+      "delete": {
+        "tags": ["Buku"],
+        "summary": "Hapus Buku (admin)",
+        "description": "Cover ikut terhapus dari storage.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "responses": {
+          "302": { "description": "Buku berhasil dihapus" },
+          "403": { "description": "Bukan admin" },
+          "404": { "description": "Buku tidak ditemukan" }
+        }
+      }
+    },
+    "/api/books/{id}/cover": {
+      "get": {
+        "tags": ["Buku"],
+        "summary": "Lihat Cover Buku (publik, tanpa login)",
+        "description": "Menampilkan gambar sampul buku langsung di browser/Apidog.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gambar berhasil ditampilkan",
+            "content": {
+              "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+              "image/png": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "404": { "description": "Buku tidak ditemukan atau tidak punya cover" }
+        }
+      }
+    },
+    "/loans": {
+      "get": {
+        "tags": ["Peminjaman"],
+        "summary": "Halaman Peminjaman (Inertia)",
+        "description": "Wajib login.",
+        "responses": {
+          "200": { "description": "Halaman peminjaman" }
+        }
+      }
+    },
+    "/api/loans": {
+      "get": {
+        "tags": ["Peminjaman"],
+        "summary": "Lihat Daftar Peminjaman",
+        "description": "Admin melihat semua, user biasa hanya miliknya sendiri.",
+        "responses": {
+          "200": {
+            "description": "Daftar peminjaman",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "integer" },
+                      "user_id": { "type": "integer" },
+                      "book_id": { "type": "integer" },
+                      "book": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "judul": { "type": "string" },
+                          "penulis": { "type": "string" }
+                        }
+                      },
+                      "tanggal_pinjam": { "type": "string", "example": "2026-12-12" },
+                      "tanggal_kembali": { "type": "string", "nullable": true, "example": null },
+                      "status": { "type": "string", "enum": ["Dipinjam", "Dikembalikan"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Peminjaman"],
+        "summary": "Tambah Peminjaman",
+        "description": "Wajib login. user_id otomatis dari session.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["book_id", "tanggal_pinjam", "status"],
+                "properties": {
+                  "book_id": { "type": "integer", "example": 1 },
+                  "tanggal_pinjam": { "type": "string", "example": "2026-12-12" },
+                  "tanggal_kembali": { "type": "string", "nullable": true, "example": null },
+                  "status": { "type": "string", "enum": ["Dipinjam", "Dikembalikan"], "example": "Dipinjam" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Peminjaman berhasil dibuat" },
+          "422": { "description": "Validasi gagal (book_id tidak ada, dll)" },
+          "401": { "description": "Belum login" }
+        }
+      }
+    },
+    "/api/loans/{id}": {
+      "post": {
+        "tags": ["Peminjaman"],
+        "summary": "Update Peminjaman",
+        "description": "Hanya milik sendiri atau admin. Jika bukan, return 403.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "book_id": { "type": "integer", "example": 1 },
+                  "tanggal_pinjam": { "type": "string", "example": "2026-12-12" },
+                  "tanggal_kembali": { "type": "string", "example": "2026-12-19" },
+                  "status": { "type": "string", "enum": ["Dipinjam", "Dikembalikan"], "example": "Dikembalikan" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Peminjaman berhasil diperbarui" },
+          "403": { "description": "Bukan milik user ini" },
+          "404": { "description": "Peminjaman tidak ditemukan" }
+        }
+      },
+      "delete": {
+        "tags": ["Peminjaman"],
+        "summary": "Hapus Peminjaman",
+        "description": "Hanya milik sendiri atau admin. Jika bukan, return 403.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" }, "example": 1 }
+        ],
+        "responses": {
+          "200": { "description": "Peminjaman berhasil dihapus" },
+          "403": { "description": "Bukan milik user ini" },
+          "404": { "description": "Peminjaman tidak ditemukan" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    { "name": "Auth Token", "description": "Register, Login, Logout dengan Token Sanctum" },
+    { "name": "Auth", "description": "Register, Login, Logout via Session (web)" },
+    { "name": "Buku", "description": "CRUD buku dan upload cover" },
+    { "name": "Peminjaman", "description": "CRUD peminjaman" }
+  ]
+}
